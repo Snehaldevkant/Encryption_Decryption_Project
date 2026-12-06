@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title description">
+  <title id="title">File Encryption and Decryption Tool - Architecture</title>
+  <desc id="description">Architecture diagram showing account registration and login, a Flask application, cryptography module, per-account SQLite storage, and file download outcomes.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#315a85"/>
+    </marker>
+    <style>
+      .title { font: 700 27px Arial, sans-serif; fill: #183153; }
+      .subtitle { font: 15px Arial, sans-serif; fill: #526174; }
+      .box-title { font: 700 19px Arial, sans-serif; fill: #183153; }
+      .text { font: 15px Arial, sans-serif; fill: #26364a; }
+      .small { font: 13px Arial, sans-serif; fill: #526174; }
+      .card { fill: #ffffff; stroke: #9db4ce; stroke-width: 2; rx: 12; }
+      .app-card { fill: #edf4fc; stroke: #5e86b0; stroke-width: 2; rx: 12; }
+      .crypto-card { fill: #f0f8f2; stroke: #6d9c78; stroke-width: 2; rx: 12; }
+      .db-card { fill: #fff8e9; stroke: #bd9a52; stroke-width: 2; rx: 12; }
+      .outcome-card { fill: #f7f2fc; stroke: #9879b4; stroke-width: 2; rx: 12; }
+      .arrow { fill: none; stroke: #315a85; stroke-width: 2.5; marker-end: url(#arrow); }
+      .dashed { stroke-dasharray: 7 6; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="760" fill="#f1f5f9"/>
+  <text x="600" y="46" text-anchor="middle" class="title">File Encryption and Decryption Tool</text>
+  <text x="600" y="72" text-anchor="middle" class="subtitle">Application architecture and file-processing flow</text>
+
+  <rect x="40" y="130" width="265" height="255" class="card"/>
+  <text x="172" y="165" text-anchor="middle" class="box-title">User / Browser</text>
+  <text x="65" y="202" class="text">Account access</text>
+  <text x="82" y="225" class="small">Register, sign in, sign out</text>
+  <text x="65" y="255" class="text">Web interface</text>
+  <text x="82" y="278" class="small">Bootstrap 5.3.3 + style.css</text>
+  <text x="65" y="302" class="small">Account dashboard and activity filters</text>
+  <text x="65" y="326" class="text">Select file and enter password</text>
+  <text x="65" y="354" class="small">Upload form and file download</text>
+
+  <rect x="420" y="105" width="365" height="375" class="app-card"/>
+  <text x="602" y="142" text-anchor="middle" class="box-title">Flask Application (app.py)</text>
+  <line x1="445" y1="160" x2="760" y2="160" stroke="#bfd0e2" stroke-width="1.5"/>
+  <text x="450" y="196" class="text">Routes</text>
+  <text x="470" y="220" class="small">GET /register, /login - account access</text>
+  <text x="470" y="243" class="small">POST /logout - end signed-in session</text>
+  <text x="470" y="266" class="small">GET / - account dashboard and history</text>
+  <text x="470" y="289" class="small">POST /encrypt and /decrypt - file handling</text>
+  <text x="450" y="328" class="text">Responsibilities</text>
+  <text x="470" y="352" class="small">Hash account passwords; protect sessions</text>
+  <text x="470" y="375" class="small">Validate CSRF tokens and uploads</text>
+  <text x="470" y="398" class="small">Scope activity by account</text>
+  <text x="470" y="421" class="small">Call crypto utilities and return downloads</text>
+  <text x="450" y="464" class="small">Uploads processed in memory (50 MB limit)</text>
+
+  <rect x="875" y="130" width="285" height="245" class="crypto-card"/>
+  <text x="1017" y="165" text-anchor="middle" class="box-title">Crypto Utilities</text>
+  <text x="900" y="205" class="text">crypto_utils.py</text>
+  <text x="900" y="239" class="small">PBKDF2-HMAC-SHA256</text>
+  <text x="900" y="263" class="small">Salt: 16 random bytes</text>
+  <text x="900" y="287" class="small">AES-256-GCM</text>
+  <text x="900" y="311" class="small">Nonce: 12 random bytes</text>
+  <text x="900" y="345" class="small">Authenticates data and header</text>
+
+  <path d="M 305 205 L 420 205" class="arrow"/>
+  <text x="362" y="190" text-anchor="middle" class="small">HTTP upload</text>
+  <path d="M 420 285 L 305 285" class="arrow"/>
+  <text x="362" y="310" text-anchor="middle" class="small">Page / error</text>
+
+  <path d="M 785 220 L 875 220" class="arrow"/>
+  <text x="830" y="188" text-anchor="middle" class="small">File bytes</text>
+  <text x="830" y="204" text-anchor="middle" class="small">Password</text>
+  <path d="M 875 300 L 785 300" class="arrow"/>
+  <text x="830" y="323" text-anchor="middle" class="small">Encrypted</text>
+  <text x="830" y="338" text-anchor="middle" class="small">or plaintext</text>
+
+  <rect x="445" y="530" width="330" height="150" class="db-card"/>
+  <text x="610" y="565" text-anchor="middle" class="box-title">SQLite (activity.db)</text>
+  <text x="470" y="602" class="small">Usernames and one-way password hashes</text>
+  <text x="470" y="630" class="small">Account-owned operation history and filters</text>
+  <text x="470" y="657" class="small">No plaintext passwords or file contents</text>
+
+  <path d="M 550 480 L 550 530" class="arrow"/>
+  <text x="530" y="495" text-anchor="end" class="small">Write / query</text>
+  <path d="M 680 530 L 680 480" class="arrow"/>
+  <text x="698" y="495" class="small">Activity rows</text>
+
+  <rect x="835" y="455" width="325" height="225" class="outcome-card"/>
+  <text x="997" y="490" text-anchor="middle" class="box-title">Responses to User</text>
+  <text x="860" y="530" class="text">Encryption succeeds</text>
+  <text x="880" y="553" class="small">Download a .enc package</text>
+  <text x="860" y="585" class="text">Decryption succeeds</text>
+  <text x="880" y="608" class="small">Download original filename and data</text>
+  <text x="860" y="640" class="text">Wrong password / altered file</text>
+  <text x="880" y="663" class="small">Show error; do not return plaintext</text>
+
+  <path d="M 785 390 C 825 410, 820 455, 835 485" class="arrow dashed"/>
+  <text x="805" y="432" text-anchor="middle" class="small">Route result</text>
+</svg>

@@ -1,0 +1,128 @@
+:root {
+    --app-background: #f1f5f9;
+    --app-ink: #172033;
+    --app-navy: #183153;
+    --app-blue: #235a9f;
+    --app-border: #dce3ec;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--app-background);
+    color: var(--app-ink);
+}
+
+.app-shell {
+    max-width: 1100px;
+}
+
+.auth-shell {
+    max-width: 620px;
+}
+
+.account-controls form {
+    margin: 0;
+}
+
+.account-controls strong {
+    color: var(--app-navy);
+}
+
+.page-header {
+    padding: 1.5rem 0 0.5rem;
+}
+
+.page-header h1 {
+    color: var(--app-navy);
+    letter-spacing: -0.035em;
+}
+
+.eyebrow {
+    color: var(--app-blue);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.stat-card {
+    border-color: var(--app-border);
+    border-radius: 0.8rem;
+}
+
+.stat-card .display-6 {
+    color: var(--app-blue);
+    font-size: clamp(1.7rem, 3vw, 2.25rem);
+}
+
+.card {
+    border-color: var(--app-border);
+    border-radius: 0.9rem;
+}
+
+.card-title {
+    color: var(--app-navy);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #78a9e6;
+    box-shadow: 0 0 0 0.2rem rgba(35, 90, 159, 0.15);
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--app-blue);
+    --bs-btn-border-color: var(--app-blue);
+    --bs-btn-hover-bg: #194879;
+    --bs-btn-hover-border-color: #194879;
+}
+
+.activity-table {
+    min-width: 800px;
+}
+
+.filter-control {
+    min-width: 100px;
+    margin-top: 0.45rem;
+}
+
+.size-filter .filter-control {
+    min-width: 72px;
+}
+
+.filter-button {
+    margin: 0;
+}
+
+.filter-actions .link-primary {
+    font-size: 0.875rem;
+}
+
+.no-results {
+    padding: 1.25rem;
+    color: #526174;
+    text-align: center;
+}
+
+@media (max-width: 575.98px) {
+    .app-shell {
+        padding-right: 1rem;
+        padding-left: 1rem;
+    }
+
+    .page-header {
+        padding-top: 0.5rem;
+    }
+
+    .page-header h1 {
+        font-size: 2rem;
+    }
+
+    .account-controls {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .upload-form .btn {
+        width: 100%;
+    }
+}
