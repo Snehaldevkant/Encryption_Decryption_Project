@@ -1,3 +1,5 @@
+"""Cryptographic helpers for building and authenticating encrypted file packages."""
+
 import os
 
 from cryptography.exceptions import InvalidTag

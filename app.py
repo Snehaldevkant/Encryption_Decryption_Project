@@ -1,3 +1,5 @@
+"""Flask application routes and SQLite-backed account and activity operations."""
+
 import io
 import hmac
 import os
@@ -38,12 +40,14 @@ DATABASE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "activity.db
 
 
 def connect_database():
+    """Open a SQLite connection with foreign-key enforcement enabled."""
     connection = sqlite3.connect(DATABASE)
     connection.execute("PRAGMA foreign_keys = ON")
     return connection
 
 
 def initialize_database():
+    """Create account/activity tables and migrate legacy activity databases."""
     with closing(connect_database()) as connection:
         with connection:
             connection.execute("""
@@ -70,12 +74,14 @@ def initialize_database():
                 for row in connection.execute("PRAGMA table_info(activity)")
             }
             if "user_id" not in columns:
+                # Preserve old rows while leaving their ownership unassigned.
                 connection.execute(
                     "ALTER TABLE activity ADD COLUMN user_id INTEGER REFERENCES users(id)"
                 )
 
 
 def record_activity(operation, filename, size, status, user_id):
+    """Record a file operation while associating it with the signed-in account."""
     with closing(connect_database()) as connection:
         with connection:
             connection.execute(
@@ -86,6 +92,7 @@ def record_activity(operation, filename, size, status, user_id):
 
 
 def get_recent_activity(user_id, filters=None):
+    """Return account-owned history, applying parameterized filters when supplied."""
     filters = filters or {}
     conditions = ["user_id = ?"]
     parameters = [user_id]
@@ -126,6 +133,7 @@ def get_recent_activity(user_id, filters=None):
 
 
 def get_dashboard_stats(user_id):
+    """Calculate dashboard totals from rows owned by one account."""
     with closing(connect_database()) as connection:
         connection.row_factory = sqlite3.Row
         row = connection.execute("""
@@ -147,6 +155,7 @@ def get_dashboard_stats(user_id):
 
 
 def csrf_token():
+    """Reuse one per-session token for validating state-changing form requests."""
     token = session.get("_csrf_token")
     if token is None:
         token = secrets.token_urlsafe(32)
@@ -164,6 +173,7 @@ def inject_template_helpers():
 
 @app.before_request
 def protect_post_requests():
+    """Reject POST requests that do not include the signed-in session CSRF token."""
     if request.method == "POST":
         expected = session.get("_csrf_token", "")
         supplied = request.form.get("csrf_token", "")
@@ -172,6 +182,7 @@ def protect_post_requests():
 
 
 def login_required(view):
+    """Redirect anonymous users away from account and file-operation routes."""
     @wraps(view)
     def wrapped(*args, **kwargs):
         if "user_id" not in session:
@@ -187,6 +198,7 @@ def render_auth_page(mode, error=None, status=200):
 
 @app.route("/register", methods=["GET", "POST"])
 def register():
+    """Create an account and store only a one-way password hash."""
     if "user_id" in session:
         return redirect(url_for("index"))
     if request.method == "GET":
@@ -226,6 +238,7 @@ def register():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    """Verify account credentials and establish a signed Flask session."""
     if "user_id" in session:
         return redirect(url_for("index"))
     if request.method == "GET":
