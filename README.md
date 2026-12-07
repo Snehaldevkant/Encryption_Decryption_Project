@@ -142,13 +142,29 @@ The 23-test suite covers encryption/decryption, password validation, package int
 
 ## Screenshots
 
+### Architecture
+
 ![Architecture diagram](./screenshots/architecture.png)
 
-- [Account sign-in](./screenshots/account-login.png)
-- [Dashboard statistics](./screenshots/dashboard.png)
-- [Successful operations](./screenshots/successful-operations.png)
-- [Filtered activity history](./screenshots/filtered-history.png)
-- [Wrong-password handling](./screenshots/wrong-password-error.png)
+### Account sign-in
+
+![Account sign-in](./screenshots/account-login.png)
+
+### Dashboard and activity statistics
+
+![Dashboard statistics](./screenshots/dashboard.png)
+
+### Successful operations
+
+![Successful operations](./screenshots/successful-operations.png)
+
+### Filtered activity history
+
+![Filtered activity history](./screenshots/filtered-history.png)
+
+### Wrong-password handling
+
+![Wrong-password handling](./screenshots/wrong-password-error.png)
 
 The screenshots contain synthetic demonstration data and no real passwords or file contents.
 
