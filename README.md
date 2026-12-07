@@ -86,6 +86,46 @@ Open [http://127.0.0.1:5056/login](http://127.0.0.1:5056/login). Create an accou
 
 If `FLASK_SECRET_KEY` is not set, Flask creates an in-memory key at startup. Sessions end when the process is restarted.
 
+## Troubleshooting
+
+### The `py` command is unavailable
+
+Install Python from the Windows installer or Microsoft Store, then reopen PowerShell and run:
+
+```powershell
+py --version
+```
+
+### The virtual environment cannot be activated
+
+Run the app without activation:
+
+```powershell
+.\.venv\Scripts\python.exe app.py
+```
+
+If the virtual environment folder does not exist, create it first:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+### Port 5056 is already occupied
+
+Stop the process using port 5056, or change the `port` value in the final `app.run(...)` call in `app.py`. Keep the browser URL and the Python port number the same.
+
+### The browser shows an old or different application
+
+Stop the terminal running the Flask server with **Ctrl+C**, return to the project folder, and start the app again:
+
+```powershell
+Set-Location "D:\Sclaria\Cyber Security\Encryption_Decreption_Project"
+py app.py
+```
+
+Use [http://127.0.0.1:5056/login](http://127.0.0.1:5056/login), not the old port 5000 address.
+
 ## Use the application
 
 ### Create an account
