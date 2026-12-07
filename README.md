@@ -225,6 +225,7 @@ The Flask development server is for local demonstration. HTTPS, rate limiting, s
 A detailed project report is included:
 
 - [File Encryption and Decryption Project Report](./File_Encryption_and_Decryption_Project_Report.docx)
+- [Screen recording demonstration script](./DEMO_SCRIPT.md)
 
 ## License
 
