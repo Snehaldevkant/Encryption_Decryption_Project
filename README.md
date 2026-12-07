@@ -5,6 +5,7 @@ A local Flask application for password-based file encryption and decryption. Sig
 ## GitHub repository
 
 Source repository: [Encryption Decryption Project](https://github.com/Snehaldevkant/Encryption_Decryption_Project)
+License: [MIT License](./LICENSE)
 
 ## Requirements
 
