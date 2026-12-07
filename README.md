@@ -1,21 +1,58 @@
-# File Encryption and Decryption
+# File Encryption and Decryption Project
 
-A local Flask application for password-based file encryption and decryption. Signed-in accounts are isolated from one another, files are processed in memory and returned as downloads, and plaintext passwords, derived keys, and file contents are not stored in the activity log.
+A local Flask web application for encrypting and decrypting files with password-derived keys and authenticated encryption. It provides account registration and sign-in, account-isolated activity, dashboard statistics, history filters, and Bootstrap-based responsive pages.
 
-## GitHub repository
+**GitHub repository:** [Snehaldevkant/Encryption_Decryption_Project](https://github.com/Snehaldevkant/Encryption_Decryption_Project)
 
-Source repository: [Encryption Decryption Project](https://github.com/Snehaldevkant/Encryption_Decryption_Project)
-License: [MIT License](./LICENSE)
+## Features
+
+- AES-256-GCM encryption and authenticated decryption
+- PBKDF2-HMAC-SHA256 password-based key derivation
+- Random salt and nonce for every encryption operation
+- Original filename preservation and directory-path removal
+- Wrong-password and modified-file detection
+- Account registration, sign-in, sign-out, and CSRF protection
+- Per-account dashboard statistics and activity history
+- Operation, filename, size, status, and date filters
+- 50 MB maximum upload size
+- Responsive Bootstrap 5 interface
+- Automated unit and Flask route tests
+
+## Architecture
+
+![Application architecture](./screenshots/architecture.png)
+
+The browser submits account and file requests to the Flask application. `app.py` validates requests, protects state-changing forms, manages account sessions, queries SQLite, and returns downloads or errors. `crypto_utils.py` derives keys and creates or authenticates encrypted packages. SQLite stores account credentials and account-owned operation metadata; it does not store file contents or file-encryption passwords.
+
+## Project structure
+
+```text
+app.py                         Flask routes, sessions, CSRF, and dashboard
+crypto_utils.py                AES-GCM and PBKDF2 cryptographic helpers
+templates/auth.html            Registration and sign-in pages
+templates/index.html           Dashboard and file-operation interface
+static/style.css               Project-specific responsive styles
+static/vendor/                 Bundled Bootstrap CSS and license
+tests/test_project.py          Unit and route tests
+screenshots/                   Report and README screenshots
+architecture.svg               Editable architecture diagram
+requirements.txt               Python dependencies
+activity.db                    Runtime SQLite database, ignored by Git
+.gitignore                     Local and generated-file exclusions
+LICENSE                        MIT license
+```
 
 ## Requirements
 
+- Windows 10 or 11
 - Python 3.10 or later
-- Packages listed in `requirements.txt`
-- Bootstrap 5.3.3 CSS is bundled locally under `static/vendor` (MIT License)
+- Flask 3.1.3
+- cryptography 51.0.1
+- Bootstrap 5.3.3, bundled locally
 
-## Setup on Windows
+## Windows setup
 
-Open PowerShell in the project folder and run:
+Open PowerShell in the project folder and create a virtual environment:
 
 ```powershell
 py -m venv .venv
@@ -23,57 +60,116 @@ py -m venv .venv
 py -m pip install -r requirements.txt
 ```
 
-If PowerShell prevents virtual environment activation, run the app with `.\.venv\Scripts\python.exe` instead.
+If virtual-environment activation is blocked by PowerShell policy, use the virtual environment's Python directly:
 
-## Run
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
-Create and save a persistent secret key for signed sessions in PowerShell:
+## Start the application
+
+Set a persistent secret key once for signed-in sessions:
 
 ```powershell
 $secret = py -c "import secrets; print(secrets.token_hex(32))"
 [Environment]::SetEnvironmentVariable("FLASK_SECRET_KEY", $secret, "User")
 $env:FLASK_SECRET_KEY = $secret
+```
+
+Start the app:
+
+```powershell
 py app.py
 ```
 
-Open <http://127.0.0.1:5056> in a browser. Create an account, then sign in to use the dashboard. Account passwords are stored as one-way hashes, and each account can only view its own activity. Use a password of at least 8 characters for file encryption and keep it safe; the application cannot recover a forgotten password. The maximum upload size is 50 MB.
+Open [http://127.0.0.1:5056/login](http://127.0.0.1:5056/login). Create an account, sign in, and use the dashboard.
 
-If `FLASK_SECRET_KEY` is not set, the app generates an in-memory key each time it starts, so all users will need to sign in again after a restart. Use HTTPS and a securely managed secret key before exposing the app beyond a trusted local machine.
+If `FLASK_SECRET_KEY` is not set, Flask creates an in-memory key at startup. Sessions end when the process is restarted.
 
-## Accounts
+## Use the application
 
-Create an account with a 3–32 character username and an 8–128 character account password. Werkzeug stores the account password as a one-way hash. The dashboard and file operations require sign-in, and all POST forms require a CSRF token. Activity history and statistics are scoped to the signed-in account.
+### Create an account
 
-## Cryptography
+1. Open the registration page.
+2. Enter a 3–32 character username.
+3. Enter an account password of 8–128 characters.
+4. Create the account and continue to the dashboard.
 
-- AES-256-GCM encrypts and authenticates file data.
-- PBKDF2-HMAC-SHA256 derives the encryption key from the password and a random salt.
-- Every encrypted package contains its format marker, salt, nonce, original filename, and authenticated ciphertext.
-- File-encryption passwords, derived keys, and file contents are not saved to SQLite; account passwords are stored as one-way hashes in the users table.
+### Encrypt a file
 
-## Activity and dashboard
+1. Select a file and enter a file password of at least eight characters.
+2. Click **Encrypt and download**.
+3. Save the downloaded `.enc` package.
+4. Keep both the `.enc` file and file password safe.
 
-The SQLite database `activity.db` stores account usernames and one-way password hashes, plus operation type, filename, file size, status, timestamp, and account ownership. The dashboard totals and history are scoped to the signed-in account; legacy activity rows from before account support remain unassigned and are not displayed. The history table supports filters for operation, filename, size, status, and date.
+### Decrypt a file
 
-The responsive interface uses locally bundled Bootstrap styles together with project-specific CSS. The dashboard layout and history filters work without loading frontend assets from an external CDN.
+1. Select a compatible `.enc` file.
+2. Enter the same file password used for encryption.
+3. Click **Decrypt and download**.
+4. Save the restored file.
+
+Wrong passwords and modified encrypted packages are rejected. A forgotten file password cannot be recovered.
+
+## Cryptographic format
+
+| Section | Size |
+|---|---:|
+| Magic marker | 4 bytes |
+| Random salt | 16 bytes |
+| Random nonce | 12 bytes |
+| Original filename length | 2 bytes |
+| UTF-8 original filename | Variable |
+| AES-GCM ciphertext and authentication tag | Variable |
+
+The complete header is authenticated with AES-GCM as associated data. Any modification should make authentication fail.
+
+## Activity and privacy
+
+The runtime SQLite database stores account usernames, one-way account password hashes, operation names, filenames, sizes, statuses, timestamps, and account ownership. It does not store plaintext account passwords, file-passwords, derived keys, or file contents.
+
+The dashboard and history are scoped to the signed-in account. Legacy activity rows created before account support remain unassigned and are not shown.
 
 ## Tests
 
-Run the unit tests from the project folder:
+Run all tests from the project folder:
 
 ```powershell
 py -m unittest discover -s tests -v
 ```
 
-The tests cover successful and empty-file round trips, password validation, filename path stripping, wrong passwords, modified or incomplete encrypted files, account registration and login, password hashing, CSRF protection, per-account activity isolation, database migration, dashboard totals, activity filters, upload-size rejection, failure logging, and local Bootstrap stylesheet serving.
+The 23-test suite covers encryption/decryption, password validation, package integrity, filename handling, dashboard totals, filters, upload limits, account registration and login, CSRF protection, account isolation, database migration, failure logging, and the local Bootstrap asset.
 
-## Screenshots for the project report
+## Screenshots
 
-These screenshots use synthetic demo activity and contain no real passwords or file contents:
+![Architecture diagram](./screenshots/architecture.png)
 
-- [Architecture diagram](./architecture.svg)
 - [Account sign-in](./screenshots/account-login.png)
 - [Dashboard statistics](./screenshots/dashboard.png)
-- [Successful encryption and decryption activity](./screenshots/successful-operations.png)
+- [Successful operations](./screenshots/successful-operations.png)
 - [Filtered activity history](./screenshots/filtered-history.png)
-- [Wrong-password error](./screenshots/wrong-password-error.png)
+- [Wrong-password handling](./screenshots/wrong-password-error.png)
+
+The screenshots contain synthetic demonstration data and no real passwords or file contents.
+
+## Security considerations
+
+- AES-GCM provides encryption and integrity protection.
+- Account passwords are stored using Werkzeug one-way password hashes.
+- CSRF tokens protect state-changing POST requests.
+- Session cookies use HttpOnly and SameSite settings.
+- SQL values are parameterized.
+- File uploads are limited to 50 MB.
+- Debug mode is disabled in the application entry point.
+
+The Flask development server is for local demonstration. HTTPS, rate limiting, secure secret-key management, and a production WSGI server are required before shared or public deployment.
+
+## Project report
+
+A detailed project report is included:
+
+- [File Encryption and Decryption Project Report](./File_Encryption_and_Decryption_Project_Report.docx)
+
+## License
+
+This project is released under the [MIT License](./LICENSE).
