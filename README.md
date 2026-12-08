@@ -4,6 +4,10 @@ A local Flask web application for encrypting and decrypting files with password-
 
 **GitHub repository:** [Snehaldevkant/Encryption_Decryption_Project](https://github.com/Snehaldevkant/Encryption_Decryption_Project)
 
+## Problem statement
+
+Sensitive files can be exposed or altered while they are stored or shared. This project provides a browser-based way to encrypt files with a password and detect incorrect passwords or modified encrypted data during decryption, while keeping each user's activity private from other accounts.
+
 ## Features
 
 - AES-256-GCM encryption and authenticated decryption
@@ -219,6 +223,15 @@ The screenshots contain synthetic demonstration data and no real passwords or fi
 - Debug mode is disabled in the application entry point.
 
 The Flask development server is for local demonstration. HTTPS, rate limiting, secure secret-key management, and a production WSGI server are required before shared or public deployment.
+
+## Future enhancements
+
+- Configure a production WSGI server and HTTPS for shared deployments.
+- Add rate limiting and operational monitoring for authentication and file routes.
+- Add user-controlled activity retention and deletion.
+- Consider secure account recovery and stronger account-security options.
+- Explore streaming file processing to support larger files without loading them fully into memory.
+- Arrange an independent security review before public deployment.
 
 ## Project report
 
