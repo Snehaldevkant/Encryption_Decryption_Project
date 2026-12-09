@@ -243,3 +243,7 @@ A detailed project report is included:
 ## License
 
 This project is released under the [MIT License](./LICENSE).
+
+## Project demonstration
+
+[Watch or download the demonstration video](./demo/project-demonstration.mp4)
